@@ -1,0 +1,87 @@
+spring:
+  application:
+    name: lsl-judge-service
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/lsloj
+    username: root
+    password: lsl123456
+  # session 配置
+  session:
+    store-type: redis
+    # 30 天过期
+    timeout: 2592000
+  # Redis 配置
+  redis:
+    database: 1
+    host: localhost
+    port: 6379
+    timeout: 5000
+  servlet:
+    multipart:
+      # 大小限制
+      max-file-size: 10MB
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8848
+  rabbitmq:
+    host: localhost
+    port: 5672
+    password: guest
+    username: guest
+
+# ⭐ 新增 Dubbo 配置
+dubbo:
+  application:
+    name: lsl-judge-service-dubbo
+    qos-port: 22222  # Judge Service 使用 22222
+    qos-enable: true
+    service-discovery:
+      migration: APPLICATION_FIRST
+  #      migration: FORCE_INTERFACE
+
+  # Triple 协议配置
+  protocol:
+    name: tri                      # 使用 Triple 协议
+    port: 50030                    # Triple 端口
+    serialization: fastjson2       # JSON 序列化
+
+  # 注册中心（使用 Nacos）
+  registry:
+    address: nacos://127.0.0.1:8848
+    group: DEFAULT_GROUP
+    register-mode: instance  # ← 新增
+    simplified: true         # ← 新增
+
+  # 服务提供者配置
+  provider:
+    timeout: 30000                 # 30秒超时
+    retries: 0                     # 判题不重试
+    loadbalance: roundrobin        # 负载均衡策略
+
+  # 扫描 Dubbo 服务
+  scan:
+    base-packages: com.lsl.lsljudgeservice.dubbo
+
+
+server:
+  port: 8030
+  servlet:
+    context-path: /api/judge
+    # cookie 30 天过期
+    session:
+      cookie:
+        max-age: 2592000
+        path: /api
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: false
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      logic-delete-field: isDelete # ????????????
+      logic-delete-value: 1 # ?????????? 1?
+      logic-not-delete-value: 0 # ?????????? 0?
+knife4j:
+  enable: true
