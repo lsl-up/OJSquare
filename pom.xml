@@ -17,6 +17,7 @@
         <module>lsl-question-service</module>
         <module>lsl-user-service</module>
         <module>lsl-community-service</module>
+        <module>lsl-codesanbox</module>
     </modules>
     <properties>
         <java.version>11</java.version>
