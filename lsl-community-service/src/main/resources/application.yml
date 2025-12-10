@@ -1,0 +1,84 @@
+spring:
+  application:
+    name: lsl-community-service
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/lsloj
+    username: root
+    password: lsl123456
+  # session 配置
+  session:
+    store-type: redis
+    # 30 天过期
+    timeout: 2592000
+  # Redis 配置
+  redis:
+    database: 1
+    host: localhost
+    port: 6379
+    timeout: 5000
+  servlet:
+    multipart:
+      # 大小限制
+      max-file-size: 10MB
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8848
+  rabbitmq:
+    host: localhost
+    port: 5672
+    password: guest
+    username: guest
+
+
+# ⭐ 新增 Dubbo 配置
+dubbo:
+  application:
+    name: lsl-community-service-dubbo
+    qos-port: 22220  # Question Service 使用 22221
+    qos-enable: true
+    service-discovery:
+      migration: APPLICATION_FIRST
+  #    migration: FORCE_INTERFACE
+  protocol:
+    name: tri
+    port: 50000                    # Question Service 的 Triple 端口
+    serialization: fastjson2
+  registry:
+    address: nacos://127.0.0.1:8848
+    group: DEFAULT_GROUP
+    register-mode: instance  # ← 新增
+    simplified: true         # ← 新增
+  provider:
+    timeout: 10000
+    retries: 0
+  consumer:
+    timeout: 30000                 # 消费判题服务时超时时间长一些
+    check: false
+  scan:
+    base-packages: com.lsl.lslcommunityservice.dubbo
+
+server:
+  port: 8000
+  servlet:
+    context-path: /api/community
+    # cookie 30 天过期
+    session:
+      cookie:
+        max-age: 2592000
+        path: /api
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: false  # 驼峰命名
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      logic-delete-field: isDelete  # 逻辑删除字段名
+      logic-delete-value: 1         # 删除状态的值
+      logic-not-delete-value: 0     # 未删除状态的值
+knife4j:
+  enable: true
+
+
+

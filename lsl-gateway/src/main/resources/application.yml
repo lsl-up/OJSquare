@@ -4,10 +4,10 @@ spring:
   main:
     web-application-type: reactive #使用@RestController + 响应式编程（如 Mono/Flux）
   cloud:
-    gateway:
+    nacos:
       discovery:
         server-addr: 127.0.0.1:8848
-
+    gateway:
       routes:
         # 用户服务路由
         - id: user-service
@@ -26,6 +26,12 @@ spring:
           uri: lb://lsl-judge-service
           predicates:
             - Path=/api/judge/**
+
+        # 社区服务路由
+        - id: community-service
+          uri: lb://lsl-community-service
+          predicates:
+            - Path=/api/community/**
 server:
   port: 8101
 knife4j:

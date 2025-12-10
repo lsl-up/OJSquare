@@ -16,6 +16,7 @@
         <module>lsl-judge-service</module>
         <module>lsl-question-service</module>
         <module>lsl-user-service</module>
+        <module>lsl-community-service</module>
     </modules>
     <properties>
         <java.version>11</java.version>

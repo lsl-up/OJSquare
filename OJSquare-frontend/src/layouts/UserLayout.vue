@@ -4,7 +4,7 @@
       <a-layout-header class="header">
         <a-space>
           <img src="../assets/liaoke-logo.svg" class="logo" />
-          <div>辽科大在线判题平台</div>
+          <div>Java 题解社区</div>
         </a-space>
       </a-layout-header>
       <a-layout-content class="content">

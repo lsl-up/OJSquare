@@ -11,6 +11,9 @@ import ManageQuestionView from "@/views/question/ManageQuestionView.vue";
 import QuestionsView from "@/views/question/QuestionsView.vue";
 import QuestionSubmitView from "@/views/question/QuestionSubmitView.vue";
 import ViewQuestionView from "@/views/question/ViewQuestionView.vue";
+import HomeCommunityView from "@/views/HomeCommunityView.vue";
+import SolutionAddView from "@/views/solution/SolutionAddView.vue";
+import SolutionDetailView from "@/views/solution/SolutionDetailView.vue";
 
 export const routes: Array<RouteRecordRaw> = [
   {
@@ -34,18 +37,23 @@ export const routes: Array<RouteRecordRaw> = [
     },
   },
   {
+    path: "/",
+    name: "首页",
+    component: HomeCommunityView,
+  },
+  {
     path: "/questions",
-    name: "浏览题目",
+    name: "题库",
     component: QuestionsView,
   },
   {
     path: "/question_submit",
-    name: "浏览题目提交",
+    name: "已解题",
     component: QuestionSubmitView,
   },
   {
     path: "/view/question/:id",
-    name: "在线做题",
+    name: "在线解题",
     component: ViewQuestionView,
     props: true,
     meta: {
@@ -79,9 +87,22 @@ export const routes: Array<RouteRecordRaw> = [
     },
   },
   {
-    path: "/",
-    name: "主页",
-    component: QuestionsView,
+    path: "/solution/add",
+    name: "发布题解",
+    component: SolutionAddView,
+    meta: {
+      access: ACCESS_ENUM.USER,
+      hideInMenu: true,
+    },
+  },
+  {
+    path: "/solution/:id",
+    name: "题解详情",
+    component: SolutionDetailView,
+    props: true,
+    meta: {
+      hideInMenu: true,
+    },
   },
   // {
   //   path: "/hide",

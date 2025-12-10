@@ -68,3 +68,13 @@ export { PostThumbControllerService } from "./services/PostThumbControllerServic
 export { QuestionControllerService } from "./services/QuestionControllerService";
 export { UserControllerService } from "./services/UserControllerService";
 export { WxMpControllerService } from "./services/WxMpControllerService";
+
+// Solution 相关导出
+export type { BaseResponse_SolutionVO_ } from "./models/BaseResponse_SolutionVO_";
+export type { BaseResponse_Page_SolutionVO_ } from "./models/BaseResponse_Page_SolutionVO_";
+export type { Page_SolutionVO_ } from "./models/Page_SolutionVO_";
+export type { SolutionAddRequest } from "./models/SolutionAddRequest";
+export type { SolutionQueryRequest } from "./models/SolutionQueryRequest";
+export type { SolutionVO } from "./models/SolutionVO";
+
+export { SolutionControllerService } from "./services/SolutionControllerService";

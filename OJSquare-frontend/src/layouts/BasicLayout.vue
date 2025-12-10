@@ -4,12 +4,9 @@
       <a-layout-header class="header">
         <GlobalHeader />
       </a-layout-header>
-      <a-layout-content class="content">
+      <a-layout-content :class="['content', { 'home-content': isHomePage }]">
         <router-view />
       </a-layout-content>
-      <a-layout-footer class="footer">
-        <a href="#" target="_blank"> 辽宁科技大学@26届计算机与软件工程学院 </a>
-      </a-layout-footer>
     </a-layout>
   </div>
 </template>
@@ -19,30 +16,33 @@
 }
 
 #basicLayout .header {
-  margin-bottom: 16px;
-  box-shadow: #eee 1px 1px 5px;
+  margin-bottom: 0;
+  padding: 0;
+  background: transparent;
 }
 
 #basicLayout .content {
   background: linear-gradient(to right, #fefefe, #fff);
-  margin-bottom: 16px;
+  margin-bottom: 0;
   padding: 20px;
 }
 
-#basicLayout .footer {
-  background: #efefef;
-  padding: 16px;
-  position: sticky;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  text-align: center;
+#basicLayout .content.home-content {
+  background: transparent;
+  padding: 0;
 }
 </style>
 <script>
 import GlobalHeader from "@/components/GlobalHeader";
+import { computed } from "vue";
+import { useRoute } from "vue-router";
 
 export default {
   components: { GlobalHeader },
+  setup() {
+    const route = useRoute();
+    const isHomePage = computed(() => route.path === "/");
+    return { isHomePage };
+  },
 };
 </script>
