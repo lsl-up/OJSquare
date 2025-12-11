@@ -18,7 +18,7 @@ public class CodeSandBoxController {
     public ExecuteCodeResponse executeCode(@RequestBody ExecuteCodeRequest executeCodeRequest) throws Exception {
         try {
             // 调用代码沙箱
-            return JavaNativeCodeSandBox.execute(executeCodeRequest);
+            return javaNativeCodeSandBox.execute(executeCodeRequest);
         } catch (Exception e) {
             ExecuteCodeResponse response = new ExecuteCodeResponse();
             response.setMessage("调用代码沙箱失败: " + e.getMessage());

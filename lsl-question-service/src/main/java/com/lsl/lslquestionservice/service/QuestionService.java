@@ -47,5 +47,12 @@ public interface QuestionService extends IService<Question> {
      * @return
      */
     Page<QuestionVO> getQuestionVOPage(Page<Question> questionPage, HttpServletRequest request);
-    
+
+
+    /**
+     * 根据id获取题目
+     * @param id
+     * @return
+     */
+    QuestionVO getQuestionVOById(long id, HttpServletRequest request);
 }

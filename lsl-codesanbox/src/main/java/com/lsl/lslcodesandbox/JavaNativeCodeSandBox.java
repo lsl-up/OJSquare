@@ -31,7 +31,7 @@ public class JavaNativeCodeSandBox {
     private static final long TIME_OUT = 5000L; // 超时时间 5秒
 
     @SneakyThrows
-    public static ExecuteCodeResponse execute(ExecuteCodeRequest executeCodeRequest) {
+    public  ExecuteCodeResponse execute(ExecuteCodeRequest executeCodeRequest) {
         String code = executeCodeRequest.getCode();
 
         // 1. 安全检查（黑名单机制）
@@ -56,7 +56,7 @@ public class JavaNativeCodeSandBox {
     /**
      * 核心执行方法
      */
-    private static ExecuteCodeResponse executeCode(ExecuteCodeRequest executeCodeRequest, String className) {
+    private  ExecuteCodeResponse executeCode(ExecuteCodeRequest executeCodeRequest, String className) {
         List<String> inputList = executeCodeRequest.getInputList();
         String code = executeCodeRequest.getCode();
         

@@ -9,6 +9,7 @@ import com.lsl.lslcommon.constant.CommonConstant;
 import com.lsl.lslcommon.exception.BusinessException;
 import com.lsl.lslcommon.exception.ThrowUtils;
 import com.lsl.lslcommon.utils.SqlUtils;
+import com.lsl.lslquestionservice.cache.QuestionCacheManager;
 import com.lsl.lslquestionservice.mapper.QuestionMapper;
 import com.lsl.lslquestionservice.service.QuestionService;
 
@@ -22,8 +23,12 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.dubbo.config.annotation.DubboReference;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Map;
@@ -35,9 +40,45 @@ import java.util.stream.Collectors;
 public class QuestionServiceImpl extends ServiceImpl<QuestionMapper, Question>
     implements QuestionService {
 
+    @Resource
+    private QuestionCacheManager questionCacheManager;
+
+    @Resource
+    private RedisTemplate<Object, Object> redisTemplate;
 
     @DubboReference(version = "1.0.0", protocol = "tri", providedBy = "lsl-user-service-dubbo")
     private UserDubboService userDubboService;
+
+
+
+    @Override
+    public QuestionVO getQuestionVOById(long id, HttpServletRequest request) {
+        // 题目创建者一般情况下一旦创建就很少会更换，所以直接缓存VO对象
+        QuestionVO questionVO = null;
+        // 本地缓存+hotkey探测
+        questionVO = (QuestionVO) questionCacheManager.getLocalCache(id);
+        if (questionVO != null) {
+            return questionVO;
+        }
+        // 查分布式缓存redis
+        String questionKey = "oj:question:" + id;
+        questionVO = (QuestionVO) redisTemplate.opsForHash().get(questionKey, id);
+        if (questionVO != null) {
+            questionCacheManager.setLocalCache(id, questionVO);
+            return questionVO;
+        }
+        // 查数据库
+        Question question = this.getById(id);
+        questionVO = this.getQuestionVO(question, request);
+
+        // 缓存未命中添加缓存
+        if (question != null) {
+            questionCacheManager.setLocalCache(id, questionVO); // 内部自动判断是否需要缓存
+            redisTemplate.opsForHash().put(questionKey, id, questionVO);
+        }
+
+        return questionVO;
+    }
 
     /**
      * 校验题目是否合法
@@ -154,6 +195,7 @@ public class QuestionServiceImpl extends ServiceImpl<QuestionMapper, Question>
         questionVOPage.setRecords(questionVOList);
         return questionVOPage;
     }
+
 
 
 }
