@@ -175,7 +175,8 @@ public class QuestionCacheManager {
         Integer favourNum = questionVO.getFavourNum();
         Integer submitNum = questionVO.getSubmitNum();
         Integer thumbNum = questionVO.getThumbNum();
-        hashMap.put(FIELD_INFO, questionInfoDTO);
+
+        hashMap.put(FIELD_INFO, gson.toJson(questionInfoDTO));
         hashMap.put(FIELD_ACCEPTED_NUM, acceptedNum);
         hashMap.put(FIELD_FAVOUR_NUM, favourNum);
         hashMap.put(FIELD_SUBMIT_NUM, submitNum);
@@ -212,7 +213,7 @@ public class QuestionCacheManager {
         String key = getQuestionKey(id);
         Long increment = redisTemplate.opsForHash().increment(key, FIELD_THUMB_NUM, num);
         // 同时更新本地缓存
-        deleteFromRedis(id);
+        delLocalCache(id);
 
         return increment;
     }
