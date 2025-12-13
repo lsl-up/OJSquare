@@ -193,7 +193,6 @@ public class QuestionController {
         if (id <= 0) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR);
         }
-
         QuestionVO questionVO = questionService.getQuestionVOById(id, request);
         return ResultUtils.success(questionVO);
     }

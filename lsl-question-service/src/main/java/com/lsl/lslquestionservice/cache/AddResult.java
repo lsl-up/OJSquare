@@ -4,7 +4,7 @@ import lombok.Data;
 
 // 新增返回结果类
 @Data
-class AddResult {
+public class AddResult {
     // 被挤出的 key
     private final String expelledKey;
     // 当前 key 是否进入 TopK

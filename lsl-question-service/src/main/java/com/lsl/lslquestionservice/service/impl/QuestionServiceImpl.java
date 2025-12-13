@@ -44,7 +44,7 @@ public class QuestionServiceImpl extends ServiceImpl<QuestionMapper, Question>
     private QuestionCacheManager questionCacheManager;
 
     @Resource
-    private RedisTemplate<Object, Object> redisTemplate;
+    private RedisTemplate<String, Object> redisTemplate;
 
     @DubboReference(version = "1.0.0", protocol = "tri", providedBy = "lsl-user-service-dubbo")
     private UserDubboService userDubboService;
@@ -61,20 +61,30 @@ public class QuestionServiceImpl extends ServiceImpl<QuestionMapper, Question>
             return questionVO;
         }
         // 查分布式缓存redis
-        String questionKey = "oj:question:" + id;
-        questionVO = (QuestionVO) redisTemplate.opsForHash().get(questionKey, id);
+        questionVO = questionCacheManager.getFromRedis(id);
         if (questionVO != null) {
-            questionCacheManager.setLocalCache(id, questionVO);
+            if (questionCacheManager.isHotkey(id)) {
+                questionCacheManager.setLocalCache(id, questionVO);
+            }
             return questionVO;
         }
+
         // 查数据库
         Question question = this.getById(id);
+        // 缓存空对象
+        if (question == null) {
+            questionCacheManager.saveNullToRedis(id);
+            return null;
+        }
         questionVO = this.getQuestionVO(question, request);
 
         // 缓存未命中添加缓存
         if (question != null) {
-            questionCacheManager.setLocalCache(id, questionVO); // 内部自动判断是否需要缓存
-            redisTemplate.opsForHash().put(questionKey, id, questionVO);
+            questionCacheManager.saveToRedis(questionVO);
+            if (questionCacheManager.isHotkey(id)) {
+                questionCacheManager.setLocalCache(id, questionVO);
+            }
+
         }
 
         return questionVO;

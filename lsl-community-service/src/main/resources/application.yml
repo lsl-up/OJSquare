@@ -32,7 +32,7 @@ spring:
     username: guest
 
 
-# ⭐ 新增 Dubbo 配置
+
 dubbo:
   application:
     name: lsl-community-service-dubbo
