@@ -42,11 +42,36 @@
         {{ moment(record.createTime).format("YYYY-MM-DD") }}
       </template>
       <template #optional="{ record }">
-        <a-space>
+        <div class="question-actions">
           <a-button type="primary" @click="toQuestionPage(record)">
             做题
           </a-button>
-        </a-space>
+
+          <!-- 点赞 / 收藏区域 -->
+          <a-space class="qa-stats" size="16" align="center">
+            <!-- 点赞 -->
+            <div
+              class="qa-action qa-thumb"
+              :class="{ active: record.isThumbed }"
+              @click.stop="onClickThumb(record)"
+            >
+              <IconThumbUp v-if="!record.isThumbed" />
+              <IconThumbUpFill v-else />
+              <span class="qa-count">{{ record.thumbNum ?? 0 }}</span>
+            </div>
+
+            <!-- 收藏 -->
+            <div
+              class="qa-action qa-favorite"
+              :class="{ active: record.isFavorited }"
+              @click.stop="onClickFavorite(record)"
+            >
+              <IconStar v-if="!record.isFavorited" />
+              <IconStarFill v-else />
+              <span class="qa-count">{{ record.favourNum ?? 0 }}</span>
+            </div>
+          </a-space>
+        </div>
       </template>
     </a-table>
   </div>
@@ -64,6 +89,15 @@ import message from "@arco-design/web-vue/es/message";
 import * as querystring from "querystring";
 import { useRouter } from "vue-router";
 import moment from "moment";
+import {
+  IconThumbUp,
+  IconThumbUpFill,
+  IconStar,
+  IconStarFill,
+} from "@arco-design/web-vue/es/icon";
+
+const thumbLoadingMap = ref<Record<number, boolean>>({});
+const favoriteLoadingMap = ref<Record<number, boolean>>({});
 
 const tableRef = ref();
 
@@ -159,11 +193,100 @@ const doSubmit = () => {
     current: 1,
   };
 };
+const onClickThumb = async (record: any) => {
+  const id = record.id;
+  if (!id) return;
+  if (thumbLoadingMap.value[id]) return;
+  thumbLoadingMap.value[id] = true;
+  try {
+    const isThumbed = record.isThumbed;
+    const res = isThumbed
+      ? await QuestionControllerService.unThumbUsingPost(id)
+      : await QuestionControllerService.doThumbUsingPost(id);
+    if (res.code === 0) {
+      const delta = isThumbed ? -1 : 1;
+      record.isThumbed = !isThumbed;
+      record.thumbNum = Math.max(0, (record.thumbNum || 0) + delta);
+      message.success(isThumbed ? "已取消点赞" : "点赞成功");
+    } else if (res.code === 40100) {
+      message.warning("请先登录");
+    } else {
+      message.error(res.message || "操作失败");
+    }
+  } catch (e) {
+    message.error("请求失败，请稍后重试");
+  } finally {
+    thumbLoadingMap.value[id] = false;
+  }
+};
+const onClickFavorite = async (record: any) => {
+  const id = record.id;
+  if (!id) return;
+  if (favoriteLoadingMap.value[id]) return;
+  favoriteLoadingMap.value[id] = true;
+  try {
+    const isFavorited = record.isFavorited;
+    const res = isFavorited
+      ? await QuestionControllerService.unFavoriteUsingPost(id)
+      : await QuestionControllerService.doFavoriteUsingPost(id);
+    if (res.code === 0) {
+      const delta = isFavorited ? -1 : 1;
+      record.isFavorited = !isFavorited;
+      record.favourNum = Math.max(0, (record.favourNum || 0) + delta);
+      message.success(isFavorited ? "已取消收藏" : "收藏成功");
+    } else if (res.code === 40100) {
+      message.warning("请先登录");
+    } else {
+      message.error(res.message || "操作失败");
+    }
+  } catch (e) {
+    message.error("请求失败，请稍后重试");
+  } finally {
+    favoriteLoadingMap.value[id] = false;
+  }
+};
 </script>
 
 <style scoped>
 #questionsView {
   max-width: 1280px;
   margin: 0 auto;
+}
+
+#questionsView {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.question-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 16px; /* 做题 与 点赞/收藏 之间的间隔 */
+}
+.qa-stats {
+  display: flex;
+  align-items: center;
+}
+.qa-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center; /* 图标 + 数字 居中 */
+  width: 60px; /* 固定宽度，彻底消除抖动 */
+  box-sizing: border-box;
+  cursor: pointer;
+  font-size: 13px;
+  color: #6b7280; /* 默认灰色 */
+  gap: 4px;
+}
+.qa-action .arco-icon {
+  font-size: 16px;
+}
+/* 已点赞：红色填充图标 */
+.qa-action.active.qa-thumb {
+  color: #f53f3f;
+}
+/* 已收藏：黄色填充图标 */
+.qa-action.active.qa-favorite {
+  color: #f7b500;
 }
 </style>

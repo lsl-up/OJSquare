@@ -12,6 +12,8 @@ export type QuestionVO = {
     createTime?: string;
     favourNum?: number;
     id?: number;
+    isFavorited?: boolean;
+    isThumbed?: boolean;
     judgeConfig?: JudgeConfig;
     submitNum?: number;
     tags?: Array<string>;

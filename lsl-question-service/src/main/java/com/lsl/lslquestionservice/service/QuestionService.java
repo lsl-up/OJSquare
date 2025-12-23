@@ -55,4 +55,35 @@ public interface QuestionService extends IService<Question> {
      * @return
      */
     QuestionVO getQuestionVOById(long id, HttpServletRequest request);
+
+    /**
+     * 点赞
+     * @param id
+     * @return
+     */
+    boolean doThumb(long id, long questionId);
+
+    /**
+     * 取消点赞
+     * @param questionId
+     * @param userId
+     * @return
+     */
+    boolean unThumb(long questionId, long userId);
+
+    /**
+     * 收藏
+     * @param questionId
+     * @param userId
+     * @return
+     */
+    boolean doFavorite(long questionId, long userId);
+
+    /**
+     * 取消收藏
+     * @param questionId
+     * @param userId
+     * @return
+     */
+    boolean unFavorite(long questionId, long userId);
 }

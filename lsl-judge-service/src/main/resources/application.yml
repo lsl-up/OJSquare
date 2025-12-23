@@ -74,6 +74,22 @@ server:
       cookie:
         max-age: 2592000
         path: /api
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: lsl-question-service
+    distribution:
+      percentiles-histogram:
+        oj_demo_judge_duration: true
+
 mybatis-plus:
   configuration:
     map-underscore-to-camel-case: false

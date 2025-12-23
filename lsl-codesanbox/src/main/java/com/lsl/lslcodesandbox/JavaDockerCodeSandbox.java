@@ -9,12 +9,14 @@ import com.github.javaparser.JavaParser;
 import com.github.javaparser.ParseResult;
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
-import com.lsl.lslcodesandbox.Utils.ContainerPool;
+import com.lsl.lslcodesandbox.utils.ContainerPool;
 import com.lsl.lslcodesandbox.Utils.ProcessUtils;
 import com.lsl.lslcodesandbox.model.ExecuteCodeRequest;
 import com.lsl.lslcodesandbox.model.ExecuteCodeResponse;
 import com.lsl.lslcodesandbox.model.JudgeInfo;
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.SneakyThrows;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
@@ -35,11 +37,18 @@ public class JavaDockerCodeSandbox {
     @Resource
     private ContainerPool containerPool;
 
+    @Resource
+    private MeterRegistry meterRegistry;
+
     private static final String DOCKER_IMAGE = "oj-sandbox-java:1.0";
     private static final long TIME_OUT = 5000L;
 
     @SneakyThrows
     public ExecuteCodeResponse execute(ExecuteCodeRequest executeCodeRequest) {
+        // 1. 统计总调用次数
+        meterRegistry.counter("oj_demo_sandbox_http_total").increment();
+        long start = System.nanoTime();
+
         String code = executeCodeRequest.getCode();
 
         // 1. 使用 JavaParser 解析代码，动态获取类名
@@ -57,8 +66,25 @@ public class JavaDockerCodeSandbox {
                 .orElseThrow(() -> new RuntimeException("未找到Public类"));
 
         // 调用核心执行逻辑
-        return executeCode(executeCodeRequest, className);
+        ExecuteCodeResponse response = null;
+        try {
+            response = executeCode(executeCodeRequest, className);
+            long duration = System.nanoTime() - start;
+            meterRegistry.timer("oj_demo_sandbox_http_duration", "result", "success")
+                    .record(duration, TimeUnit.NANOSECONDS);
+            return response;
+        } catch (IOException | InterruptedException e) {
+            // 异常监控
+            long duration = System.nanoTime() - start;
+            meterRegistry.counter("oj_demo_sandbox_http_error_total").increment();
+            meterRegistry.timer("oj_demo_sandbox_http_duration", "result", "error")
+                    .record(duration, TimeUnit.NANOSECONDS);
+            response = new ExecuteCodeResponse();
+            response.setMessage("调用代码沙箱失败: " + e.getMessage());
+            return response;
+        }
     }
+
 
 
     private ExecuteCodeResponse executeCode(ExecuteCodeRequest executeCodeRequest, String className) throws IOException, InterruptedException {

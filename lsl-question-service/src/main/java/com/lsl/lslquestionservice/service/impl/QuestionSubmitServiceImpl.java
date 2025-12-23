@@ -9,7 +9,7 @@ import com.lsl.lslcommon.constant.CommonConstant;
 import com.lsl.lslcommon.exception.BusinessException;
 import com.lsl.lslcommon.utils.SqlUtils;
 import com.lsl.lslquestionservice.mapper.QuestionSubmitMapper;
-import com.lsl.lslquestionservice.rabbitmq.MyMessageProducer;
+import com.lsl.lslquestionservice.rabbitmq.producer.MQProducer;
 import com.lsl.lslquestionservice.service.QuestionService;
 import com.lsl.lslquestionservice.service.QuestionSubmitService;
 import com.lsl.lslserviceclient.api.UserDubboService;
@@ -21,6 +21,7 @@ import com.lsl.model.entity.User;
 import com.lsl.model.enums.QuestionSubmitLanguageEnum;
 import com.lsl.model.enums.QuestionSubmitStatusEnum;
 import com.lsl.model.vo.QuestionSubmitVO;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -29,7 +30,11 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
+
+import static com.lsl.lslcommon.rabbitmq.constant.MQConstant.JUDGE_EXCHANGE;
+import static com.lsl.lslcommon.rabbitmq.constant.MQConstant.JUDGE_ROUTING_KEY;
 
 
 @Service
@@ -43,7 +48,10 @@ public class QuestionSubmitServiceImpl extends ServiceImpl<QuestionSubmitMapper,
     private UserDubboService userDubboService;
 
     @Resource
-    private MyMessageProducer myMessageProducer;
+    private MQProducer mqProducer;
+
+    @Resource
+    private MeterRegistry meterRegistry;
 
 
     /**
@@ -55,6 +63,10 @@ public class QuestionSubmitServiceImpl extends ServiceImpl<QuestionSubmitMapper,
      */
     @Override
     public long doQuestionSubmit(QuestionSubmitAddRequest questionSubmitAddRequest, User loginUser) {
+        // 1. 记录总调用次数
+        meterRegistry.counter("oj_demo_question_submit_total").increment();
+        // 2. 统计耗时
+        long start = System.nanoTime();
         // 校验编程语言是否合法
         String language = questionSubmitAddRequest.getLanguage();
         QuestionSubmitLanguageEnum languageEnum = QuestionSubmitLanguageEnum.getEnumByValue(language);
@@ -83,13 +95,16 @@ public class QuestionSubmitServiceImpl extends ServiceImpl<QuestionSubmitMapper,
             throw new BusinessException(ErrorCode.SYSTEM_ERROR, "数据插入失败");
         }
         Long questionSubmitId = questionSubmit.getId();
-
-        myMessageProducer.sendMessage("code_exchange", "my_routingKey", String.valueOf(questionSubmitId));
+        // 放入消息队列
+        mqProducer.send(JUDGE_EXCHANGE, JUDGE_ROUTING_KEY, questionSubmitId);
 
         // 执行判题服务
 //        CompletableFuture.runAsync(() -> {
 //            judgeFeignClient.doJudge(questionSubmitId);
 //        });
+
+        long duration = System.nanoTime() - start;
+        meterRegistry.timer("oj_demo_question_submit_duration","result", "success").record(duration, TimeUnit.NANOSECONDS);
         return questionSubmitId;
     }
 

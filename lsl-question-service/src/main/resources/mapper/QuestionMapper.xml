@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.lsl.lslquestionservice.mapper.QuestionMapper">
+
+    <!--
+      批量更新题目统计字段
+      - 使用 foreach 拼多条 update 语句
+    -->
+    <update id="batchUpdateStats">
+        <foreach collection="list" item="item" separator=";">
+            UPDATE question
+            SET
+            submitNum   = #{item.submitNum},
+            acceptedNum = #{item.acceptedNum},
+            thumbNum    = #{item.thumbNum},
+            favourNum   = #{item.favourNum}
+            WHERE id = #{item.id}
+        </foreach>
+    </update>
+
+</mapper>

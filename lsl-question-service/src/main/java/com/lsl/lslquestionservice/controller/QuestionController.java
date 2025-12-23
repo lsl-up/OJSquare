@@ -10,6 +10,7 @@ import com.lsl.lslcommon.common.ResultUtils;
 import com.lsl.lslcommon.constant.UserConstant;
 import com.lsl.lslcommon.exception.BusinessException;
 import com.lsl.lslcommon.exception.ThrowUtils;
+import com.lsl.lslquestionservice.cache.QuestionCacheManager;
 import com.lsl.lslquestionservice.service.QuestionService;
 import com.lsl.lslserviceclient.api.UserDubboService;
 
@@ -38,6 +39,9 @@ public class QuestionController {
 
     @Resource
     private QuestionService questionService;
+
+    @Resource
+    private QuestionCacheManager questionCacheManager;
 
     @DubboReference(version = "1.0.0", protocol = "tri", providedBy = "lsl-user-service-dubbo")
     private UserDubboService userDubboService;
@@ -118,6 +122,11 @@ public class QuestionController {
             throw new BusinessException(ErrorCode.NO_AUTH_ERROR);
         }
         boolean b = questionService.removeById(id);
+
+        if (b) {
+            questionCacheManager.delLocalCache(id);
+            questionCacheManager.deleteFromRedis(id);
+        }
         return ResultUtils.success(b);
     }
 
@@ -154,6 +163,11 @@ public class QuestionController {
         Question oldQuestion = questionService.getById(id);
         ThrowUtils.throwIf(oldQuestion == null, ErrorCode.NOT_FOUND_ERROR);
         boolean result = questionService.updateById(question);
+        // 删除缓存
+        if (result) {
+            questionCacheManager.delLocalCache(id);
+            questionCacheManager.deleteFromRedis(id);
+        }
         return ResultUtils.success(result);
     }
 
@@ -195,6 +209,54 @@ public class QuestionController {
         }
         QuestionVO questionVO = questionService.getQuestionVOById(id, request);
         return ResultUtils.success(questionVO);
+    }
+
+    @PostMapping("/doThumb")
+    public BaseResponse<Boolean> doThumb(long questionId, HttpServletRequest request) {
+        if (questionId <= 0) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR);
+        }
+        User loginUser = getLoginUser(request);
+        Long userId = loginUser.getId();
+
+        boolean isThumb = questionService.doThumb(questionId,userId);
+        return ResultUtils.success(isThumb);
+    }
+
+    @PostMapping("/unThumb")
+    public BaseResponse<Boolean> unThumb(long questionId, HttpServletRequest request) {
+        if (questionId <= 0) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR);
+        }
+        User loginUser = getLoginUser(request);
+        Long userId = loginUser.getId();
+
+        boolean isThumb = questionService.unThumb(questionId,userId);
+        return ResultUtils.success(isThumb);
+    }
+
+    @PostMapping("/doFavorite")
+    public BaseResponse<Boolean> doFavorite(long questionId, HttpServletRequest request) {
+        if (questionId <= 0) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR);
+        }
+        User loginUser = getLoginUser(request);
+        Long userId = loginUser.getId();
+
+        boolean isThumb = questionService.doFavorite(questionId,userId);
+        return ResultUtils.success(isThumb);
+    }
+
+    @PostMapping("/unFavorite")
+    public BaseResponse<Boolean> unFavorite(long questionId, HttpServletRequest request) {
+        if (questionId <= 0) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR);
+        }
+        User loginUser = getLoginUser(request);
+        Long userId = loginUser.getId();
+
+        boolean isThumb = questionService.unFavorite(questionId,userId);
+        return ResultUtils.success(isThumb);
     }
 
     /**

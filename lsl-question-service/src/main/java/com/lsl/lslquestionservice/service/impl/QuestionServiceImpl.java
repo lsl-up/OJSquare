@@ -35,6 +35,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static com.lsl.lslcommon.common.ErrorCode.PARAMS_ERROR;
+import static com.lsl.lslcommon.constant.UserConstant.USER_LOGIN_STATE;
+import static com.lsl.lslquestionservice.cache.QuestionCacheConstants.*;
+
 
 @Service
 public class QuestionServiceImpl extends ServiceImpl<QuestionMapper, Question>
@@ -49,26 +53,41 @@ public class QuestionServiceImpl extends ServiceImpl<QuestionMapper, Question>
     @DubboReference(version = "1.0.0", protocol = "tri", providedBy = "lsl-user-service-dubbo")
     private UserDubboService userDubboService;
 
+    public static final String QUESTION_THUMB_PREFIX = "thumb:question:user:";
+    public static final String QUESTION_FAVORITE_PREFIX = "favorite:question:user:";
 
-
+    /**
+     * 根据id获取题目
+     * @param id
+     * @param request
+     * @return
+     */
     @Override
     public QuestionVO getQuestionVOById(long id, HttpServletRequest request) {
-        // 题目创建者一般情况下一旦创建就很少会更换，所以直接缓存VO对象
         QuestionVO questionVO = null;
-        // 本地缓存+hotkey探测
-        questionVO = (QuestionVO) questionCacheManager.getLocalCache(id);
-        if (questionVO != null) {
-            return questionVO;
+        boolean isHotkey = questionCacheManager.isHotkey(id);
+        // 本地缓存
+        if (isHotkey) {
+            questionVO = (QuestionVO) questionCacheManager.getLocalCache(id);
+            if (questionVO != null) {
+                // 当前用户是否点赞收藏
+                // 本地缓存污染防止点赞信息乱窜
+                QuestionVO saveVO = new QuestionVO();
+                BeanUtils.copyProperties(questionVO, saveVO);
+                fillUserInteractionFlags(saveVO, request);
+                return saveVO;
+            }
         }
         // 查分布式缓存redis
         questionVO = questionCacheManager.getFromRedis(id);
         if (questionVO != null) {
-            if (questionCacheManager.isHotkey(id)) {
+            if (isHotkey) {
                 questionCacheManager.setLocalCache(id, questionVO);
             }
+            // 当前用户是否点赞收藏
+            fillUserInteractionFlags(questionVO, request);
             return questionVO;
         }
-
         // 查数据库
         Question question = this.getById(id);
         // 缓存空对象
@@ -77,17 +96,193 @@ public class QuestionServiceImpl extends ServiceImpl<QuestionMapper, Question>
             return null;
         }
         questionVO = this.getQuestionVO(question, request);
-
+        // 当前用户是否点赞收藏
+        fillUserInteractionFlags(questionVO, request);
         // 缓存未命中添加缓存
         if (question != null) {
             questionCacheManager.saveToRedis(questionVO);
-            if (questionCacheManager.isHotkey(id)) {
+            if (isHotkey) {
                 questionCacheManager.setLocalCache(id, questionVO);
             }
+        }
+        return questionVO;
+    }
 
+    /**
+     * 是否点赞收藏
+     * @param vo
+     * @param request
+     */
+    public void fillUserInteractionFlags(QuestionVO vo, HttpServletRequest request) {
+        // 未登录统一视为未点赞/未收藏
+        Object userObj = request.getSession().getAttribute(USER_LOGIN_STATE);
+        if (!(userObj instanceof User)) {
+            vo.setIsThumbed(false);
+            vo.setIsFavorited(false);
+            return;
+        }
+        User user = (User) userObj;
+        Long userId = user.getId();
+        if (userId == null) {
+            vo.setIsThumbed(false);
+            vo.setIsFavorited(false);
+            return;
+        }
+        // 已登录
+        // Redis里查是否已点赞收藏
+        Long questionId = vo.getId();
+        String thumbKey = QUESTION_THUMB_PREFIX + userId;
+        String favoriteKey = QUESTION_FAVORITE_PREFIX + userId;
+        Boolean isThumb = redisTemplate.opsForSet().isMember(thumbKey, questionId);
+        Boolean isFavorite = redisTemplate.opsForSet().isMember(favoriteKey, questionId);
+        vo.setIsThumbed(Boolean.TRUE.equals(isThumb));
+        vo.setIsFavorited(Boolean.TRUE.equals(isFavorite));
+    }
+
+    /**
+     * 点赞
+     * @param questionId
+     * @param userId
+     * @return
+     */
+    @Override
+    public boolean doThumb(long questionId, long userId) {
+        String key = getQuestionKey(questionId);
+        Boolean hasKey = redisTemplate.hasKey(key);
+        if (!hasKey) {
+            return false;
+        }
+        String thumbKey = QUESTION_THUMB_PREFIX + userId;
+        Long add = redisTemplate.opsForSet().add(thumbKey, questionId);
+        if (add <= 0) {
+            throw new BusinessException(PARAMS_ERROR, "已点赞");
+        }
+        Long hotField = incrementHotField(questionId, FIELD_THUMB_NUM, 1);
+        if (hotField == null) {
+            return false;
+        }
+        return true;
+    }
+
+
+    /**
+     * 取消点赞
+     * @param questionId
+     * @param userId
+     * @return
+     */
+    @Override
+    public boolean unThumb(long questionId, long userId) {
+        String key = getQuestionKey(questionId);
+        Boolean hasKey = redisTemplate.hasKey(key);
+        if (!hasKey) {
+            return false;
+        }
+        String thumbKey = QUESTION_THUMB_PREFIX + userId;
+        Long add = redisTemplate.opsForSet().remove(thumbKey, questionId);
+        if (add <= 0) {
+            throw new BusinessException(PARAMS_ERROR, "未点赞");
+        }
+        Long hotField = incrementHotField(questionId, FIELD_THUMB_NUM, -1);
+        if (hotField == null) {
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * 收藏
+     * @param questionId
+     * @param userId
+     * @return
+     */
+    public boolean doFavorite(long questionId, long userId) {
+        String key = getQuestionKey(questionId);
+        Boolean hasKey = redisTemplate.hasKey(key);
+        if (!hasKey) {
+            return false;
+        }
+        String favoriteKey = QUESTION_FAVORITE_PREFIX + userId;
+        Long add = redisTemplate.opsForSet().add(favoriteKey, questionId);
+        if (add <= 0) {
+            throw new BusinessException(PARAMS_ERROR, "已收藏");
+        }
+        Long hotField = incrementHotField(questionId, FIELD_FAVOUR_NUM, 1);
+        if (hotField == null) {
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * 收藏
+     * @param questionId
+     * @param userId
+     * @return
+     */
+    public boolean unFavorite(long questionId, long userId) {
+        // 判题题目是否存在
+        String key = getQuestionKey(questionId);
+        Boolean hasKey = redisTemplate.hasKey(key);
+        if (!hasKey) {
+            return false;
+        }
+        String favoriteKey = QUESTION_FAVORITE_PREFIX + userId;
+        Long add = redisTemplate.opsForSet().remove(favoriteKey, questionId);
+        if (add <= 0) {
+            throw new BusinessException(PARAMS_ERROR, "未收藏");
+        }
+        Long hotField = incrementHotField(questionId, FIELD_FAVOUR_NUM, -1);
+        if (hotField == null) {
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * 通用：对 Redis 中题目的某个“热字段”做原子增量，
+     *      并尽可能更新本地缓存中的同字段。
+     *
+     * @param questionId 题目 ID
+     * @param field      Redis Hash 中的字段名（如 FIELD_THUMB_NUM）
+     * @param delta      增量（+1 / -1 等）
+     * @return 新的字段值；如果 Redis 中不存在该题目/是空对象缓存，则返回 null
+     */
+    private Long incrementHotField(Long questionId, String field, int delta) {
+        String redisKey = getQuestionKey(questionId);
+
+        // 1. 只对“已在 Redis 中、且不是空对象”的题目做增量，避免创建“半截 Hash”
+        Object infoVal = redisTemplate.opsForHash().get(redisKey, FIELD_INFO);
+        if (infoVal == null || NULL_VALUE.equals(infoVal)) {
+            return null;
         }
 
-        return questionVO;
+        // 2. 在 Redis 中原子增量（HINCRBY）
+        Long newValue = redisTemplate
+                .opsForHash()
+                .increment(redisKey, field, delta);
+
+
+        // 3. 如果本地缓存存在这一题目的 QuestionVO，则“就地”更新对应字段
+        QuestionVO local = (QuestionVO) questionCacheManager.getLocalCache(questionId);
+        if (local != null && newValue != null) {
+            int v = newValue.intValue();
+            switch (field) {
+                case FIELD_THUMB_NUM:
+                    local.setThumbNum(v);
+                    break;
+                case FIELD_FAVOUR_NUM:
+                    local.setFavourNum(v);
+                    break;
+                case FIELD_SUBMIT_NUM:
+                    local.setSubmitNum(v);
+                    break;
+                case FIELD_ACCEPTED_NUM:
+                    local.setAcceptedNum(v);
+                    break;
+            }
+        }
+        return newValue;
     }
 
     /**
@@ -98,7 +293,7 @@ public class QuestionServiceImpl extends ServiceImpl<QuestionMapper, Question>
     @Override
     public void validQuestion(Question question, boolean add) {
         if (question == null) {
-            throw new BusinessException(ErrorCode.PARAMS_ERROR);
+            throw new BusinessException(PARAMS_ERROR);
         }
         String title = question.getTitle();
         String content = question.getContent();
@@ -108,23 +303,23 @@ public class QuestionServiceImpl extends ServiceImpl<QuestionMapper, Question>
         String judgeConfig = question.getJudgeConfig();
         // 创建时，参数不能为空
         if (add) {
-            ThrowUtils.throwIf(StringUtils.isAnyBlank(title, content, tags), ErrorCode.PARAMS_ERROR);
+            ThrowUtils.throwIf(StringUtils.isAnyBlank(title, content, tags), PARAMS_ERROR);
         }
         // 有参数则校验
         if (StringUtils.isNotBlank(title) && title.length() > 80) {
-            throw new BusinessException(ErrorCode.PARAMS_ERROR, "标题过长");
+            throw new BusinessException(PARAMS_ERROR, "标题过长");
         }
         if (StringUtils.isNotBlank(content) && content.length() > 8192) {
-            throw new BusinessException(ErrorCode.PARAMS_ERROR, "内容过长");
+            throw new BusinessException(PARAMS_ERROR, "内容过长");
         }
         if (StringUtils.isNotBlank(answer) && answer.length() > 8192) {
-            throw new BusinessException(ErrorCode.PARAMS_ERROR, "答案过长");
+            throw new BusinessException(PARAMS_ERROR, "答案过长");
         }
         if (StringUtils.isNotBlank(judgeCase) && judgeCase.length() > 8192) {
-            throw new BusinessException(ErrorCode.PARAMS_ERROR, "判题用例过长");
+            throw new BusinessException(PARAMS_ERROR, "判题用例过长");
         }
         if (StringUtils.isNotBlank(judgeConfig) && judgeConfig.length() > 8192) {
-            throw new BusinessException(ErrorCode.PARAMS_ERROR, "判题配置过长");
+            throw new BusinessException(PARAMS_ERROR, "判题配置过长");
         }
     }
 
@@ -200,6 +395,7 @@ public class QuestionServiceImpl extends ServiceImpl<QuestionMapper, Question>
                 user = userIdUserListMap.get(userId).get(0);
             }
             questionVO.setUserVO(userDubboService.getUserVO(user));
+            fillUserInteractionFlags(questionVO,request);
             return questionVO;
         }).collect(Collectors.toList());
         questionVOPage.setRecords(questionVOList);

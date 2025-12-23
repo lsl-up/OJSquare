@@ -1,4 +1,4 @@
-package com.lsl.lsljudgeservice.rabbitmq;
+package com.lsl.lslcommon.rabbitmq.config;
 
 import com.rabbitmq.client.Channel;
 import com.rabbitmq.client.Connection;
@@ -12,7 +12,7 @@ import javax.annotation.PostConstruct;
 /**
  * 用于创建测试程序用到的交换机和队列（只用在程序启动前执行一次）
  */
-@Slf4j
+/*@Slf4j
 @Component
 public class InitRabbitMqBean {
 
@@ -38,4 +38,4 @@ public class InitRabbitMqBean {
             log.error("消息队列启动失败", e);
         }
     }
-}
+}*/

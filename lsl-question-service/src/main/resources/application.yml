@@ -2,6 +2,9 @@
 spring:
   application:
     name: lsl-question-service
+#  mvc:
+#    pathmatch:
+#      matching-strategy: ant_path_matcher
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://localhost:3306/lsloj
@@ -49,28 +52,24 @@ dubbo:
     service-discovery:
       migration: APPLICATION_FIRST
   #      migration: FORCE_INTERFACE
-
   protocol:
     name: tri
     port: 50020                    # Question Service 的 Triple 端口
     serialization: fastjson2
-
   registry:
     address: nacos://127.0.0.1:8848
     group: DEFAULT_GROUP
     register-mode: instance  # ← 新增
     simplified: true         # ← 新增
-
   provider:
     timeout: 10000
     retries: 0
-
   consumer:
     timeout: 30000                 # 消费判题服务时超时时间长一些
     check: false
-
   scan:
     base-packages: com.lsl.lslquestionservice.dubbo
+
 server:
   port: 8020
   servlet:
@@ -80,6 +79,22 @@ server:
       cookie:
         max-age: 2592000
         path: /api
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: lsl-question-service
+    distribution:
+      percentiles-histogram:
+        oj_demo_question_submit_duration: true
+
 mybatis-plus:
   configuration:
     map-underscore-to-camel-case: false
@@ -91,3 +106,9 @@ mybatis-plus:
       logic-not-delete-value: 0 # ?????????? 0?
 knife4j:
   enable: true
+
+# 同步任务开关
+question:
+  stats:
+    sync:
+      enabled: true

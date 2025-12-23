@@ -16,12 +16,7 @@
 
           <!-- 主标题 -->
           <h1 class="hero-title">
-            <img
-              src="https://www.oracle.com/a/ocom/img/cb71-java-logo.png"
-              alt="Java"
-              class="java-logo"
-              onerror="this.style.display='none'"
-            />
+            <!-- ✅ 移除外部图片，使用纯文本 -->
             <span class="highlight">Java</span> 题解社区
           </h1>
 
@@ -356,6 +351,9 @@ const searchByTag = (tag: string) => {
   padding: 40px 0 48px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   position: relative;
+  /* ✅ 添加渲染优化 */
+  will-change: transform;
+  contain: layout style paint;
 }
 
 /* 背景光晕效果 - 模拟右侧光源 */
@@ -425,11 +423,7 @@ const searchByTag = (tag: string) => {
   gap: 12px;
 }
 
-.java-logo {
-  width: 36px;
-  height: 36px;
-  object-fit: contain;
-}
+/* ✅ 移除了 java-logo 样式 */
 
 .hero-title .highlight {
   color: #f59e0b;
@@ -489,13 +483,13 @@ const searchByTag = (tag: string) => {
   background: #1e1e1e;
   border-radius: 10px;
   overflow: hidden;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5), 0 0 30px rgba(59, 130, 246, 0.25);
-  transform: perspective(1000px) rotateY(-5deg);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  /* ✅ 移除初始 3D 变换，加快首次渲染 */
   transition: transform 0.3s;
 }
 
 .code-editor:hover {
-  transform: perspective(1000px) rotateY(0deg);
+  transform: translateY(-2px);
 }
 
 /* 窗口标题栏 */
@@ -710,6 +704,8 @@ const searchByTag = (tag: string) => {
 
 /* ==================== 主内容栏（左侧） ==================== */
 .main-column {
+  /* ✅ 添加渲染优化 */
+  contain: layout style;
 }
 
 /* 题解文章卡片 */
@@ -817,6 +813,8 @@ const searchByTag = (tag: string) => {
 
 /* ==================== 侧边栏（右侧） ==================== */
 .sidebar {
+  /* ✅ 添加渲染优化 */
+  contain: layout style;
 }
 
 /* 热门标签 */
@@ -916,4 +914,6 @@ const searchByTag = (tag: string) => {
   color: #9ca3af;
   font-size: 12px;
 }
+
+/* ✅ 移除了骨架屏样式，减少 CSS 体积 */
 </style>

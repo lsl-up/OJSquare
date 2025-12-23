@@ -3,13 +3,16 @@ package com.lsl.lslquestionservice.cache;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.google.gson.Gson;
+import com.lsl.lslquestionservice.service.QuestionService;
 import com.lsl.model.dto.question.QuestionInfoDTO;
+import com.lsl.model.entity.Question;
 import com.lsl.model.vo.QuestionVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
+import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.util.HashMap;
 import java.util.Map;
@@ -28,7 +31,7 @@ public class QuestionCacheManager {
     @Resource
     private RedisTemplate<String, Object> redisTemplate;
 
-    private Gson gson = new Gson();
+    private final static Gson GSON = new Gson();
 
 
     @Bean //单例保证
@@ -57,21 +60,12 @@ public class QuestionCacheManager {
     }
 
     /**
-     * 获取本地缓存 增加计数，判断是否hotkey
+     * 获取本地缓存
      * @param id
      * @return
      */
     public Object getLocalCache(Long id) {
         String questionId = String.valueOf(id);
-        // 1. 记录访问（计数 +1）
-        AddResult addResult = hotKeyDetector.add(questionId, 1);
-
-        // 2. 不是hotkey不需要查询本地缓存
-        if (!addResult.isHotKey()) {
-            return null;
-        }
-
-        // 2. 查本地缓存
         Object value = localCache.getIfPresent(questionId);
         if (value != null) {
             log.info("本地缓存获取到数据 {} = {}", id, value);
@@ -110,7 +104,7 @@ public class QuestionCacheManager {
     }
 
     /**
-     * 判断是否是hotkey
+     * 判断是否是hotkey并增加计数
      * @param id
      * @return
      */
@@ -132,7 +126,7 @@ public class QuestionCacheManager {
     // ==================== Redis Hash 缓存操作 ====================
 
     /**
-     * 从Redis中获取完整QuestionVO数据 合并冷热数据
+     * 从Redis中获取完整QuestionVO数据 合并冷热数据 --- 一个key存一个QuestionVO
      * @param id
      * @return
      */
@@ -150,9 +144,9 @@ public class QuestionCacheManager {
         }
         // 处理静态数据，转换为questionVO
         Object infoJson = entries.get(FIELD_INFO);
-        QuestionInfoDTO questionInfoDTO = gson.fromJson(infoJson.toString(), QuestionInfoDTO.class);
+        QuestionInfoDTO questionInfoDTO = GSON.fromJson(infoJson.toString(), QuestionInfoDTO.class);
         QuestionVO vo = questionInfoDTO.toVO();
-        // 填充热数据
+        // 填充热数据 TODO 需要Integer做安全转换
         vo.setAcceptedNum(Integer.valueOf(entries.get(FIELD_ACCEPTED_NUM).toString()));
         vo.setFavourNum(Integer.valueOf(entries.get(FIELD_FAVOUR_NUM).toString()));
         vo.setSubmitNum(Integer.valueOf(entries.get(FIELD_SUBMIT_NUM).toString()));
@@ -176,7 +170,7 @@ public class QuestionCacheManager {
         Integer submitNum = questionVO.getSubmitNum();
         Integer thumbNum = questionVO.getThumbNum();
 
-        hashMap.put(FIELD_INFO, gson.toJson(questionInfoDTO));
+        hashMap.put(FIELD_INFO, GSON.toJson(questionInfoDTO));
         hashMap.put(FIELD_ACCEPTED_NUM, acceptedNum);
         hashMap.put(FIELD_FAVOUR_NUM, favourNum);
         hashMap.put(FIELD_SUBMIT_NUM, submitNum);

@@ -64,6 +64,16 @@ public class QuestionVO implements Serializable {
     private Integer favourNum;
 
     /**
+     * 是否点赞（当前用户）
+     */
+    Boolean isThumbed;
+
+    /**
+     * 是否收藏（当前用户）
+     */
+    Boolean isFavorited;
+
+    /**
      * 创建用户 id
      */
     private Long userId;

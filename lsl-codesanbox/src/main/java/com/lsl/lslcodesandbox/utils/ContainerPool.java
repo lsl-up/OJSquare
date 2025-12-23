@@ -1,4 +1,4 @@
-package com.lsl.lslcodesandbox.Utils;
+package com.lsl.lslcodesandbox.utils;
 
 import com.github.dockerjava.api.DockerClient;
 import com.github.dockerjava.api.command.CreateContainerResponse;
@@ -27,7 +27,7 @@ import java.util.concurrent.BlockingQueue;
 public class ContainerPool {
 
     // 容器池大小
-    private static final int POOL_SIZE = 10;
+    private static final int POOL_SIZE = 3;
     
     // 镜像名称
     private static final String IMAGE = "oj-sandbox-java:1.0";

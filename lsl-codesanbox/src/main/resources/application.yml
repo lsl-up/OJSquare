@@ -1,3 +1,16 @@
 server:
   port: 8099
-
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: lsl-code-sandbox
+    distribution:
+      percentiles-histogram:
+        oj_demo_sandbox_http_duration: true
