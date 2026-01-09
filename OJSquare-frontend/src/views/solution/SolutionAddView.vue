@@ -56,18 +56,11 @@
           content-class="content-editor"
         >
           <div class="editor-wrapper">
-            <a-tabs default-active-key="edit">
-              <a-tab-pane key="edit" title="编辑">
-                <MdEditor
-                  :value="form.content"
-                  :handle-change="onContentChange"
-                  :mode="'edit'"
-                />
-              </a-tab-pane>
-              <a-tab-pane key="preview" title="预览">
-                <MdViewer :value="form.content" />
-              </a-tab-pane>
-            </a-tabs>
+            <MdEditor
+              :value="form.content"
+              :handle-change="onContentChange"
+              :mode="'split'"
+            />
           </div>
         </a-form-item>
 
@@ -129,7 +122,6 @@ import {
 } from "../../../generated";
 import { Message } from "@arco-design/web-vue";
 import MdEditor from "@/components/MdEditor.vue";
-import MdViewer from "@/components/MdViewer.vue";
 import CodeEditor from "@/components/CodeEditor.vue";
 
 const router = useRouter();

@@ -7,7 +7,7 @@ spring:
 #      matching-strategy: ant_path_matcher
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/lsloj
+    url: jdbc:mysql://localhost:3306/lsloj?useUnicode=true&characterEncoding=UTF-8&allowMultiQueries=true
     username: root
     password: lsl123456
   # session 配置

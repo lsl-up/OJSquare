@@ -1,5 +1,5 @@
 export const OpenAPI = {
-    BASE: 'http://localhost:8101',
+    BASE: '',
     VERSION: '1.0',
     WITH_CREDENTIALS: true,
     CREDENTIALS: 'include',

@@ -1,0 +1,6 @@
+# 生产环境配置 - 覆盖开发环境的服务地址
+spring:
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDR:nacos:8848}

@@ -27,17 +27,18 @@ import java.util.concurrent.BlockingQueue;
 public class ContainerPool {
 
     // 容器池大小
-    private static final int POOL_SIZE = 3;
-    
+    private static final int POOL_SIZE = 1;
+
     // 镜像名称
     private static final String IMAGE = "oj-sandbox-java:1.0";
-    
+
     // 根工作目录（所有容器共享这个挂载点）
-    private static final String ROOT_WORK_DIR = System.getProperty("java.io.tmpdir") + File.separator + "oj-sandbox-files";
+//    private static final String ROOT_WORK_DIR = System.getProperty("java.io.tmpdir") + File.separator + "oj-sandbox-files";  // 本地调试用
+    private static final String ROOT_WORK_DIR = "/tmp/oj-sandbox-files";  // 宿主机路径，Docker API 挂载需要宿主机路径
 
     // 存放容器 ID 的阻塞队列（线程安全）
     private final BlockingQueue<String> availableContainers = new ArrayBlockingQueue<>(POOL_SIZE);
-    
+
     private DockerClient dockerClient;
 
     public DockerClient getDockerClient() {
@@ -78,8 +79,8 @@ public class ContainerPool {
         hostConfig.withMemorySwap(0L);             // 禁止使用 Swap 交换分区
         hostConfig.withCpuCount(1L);               // 限制使用 1 核 CPU
         hostConfig.withPidsLimit(100L);            // 限制进程数，防止 Fork 炸弹攻击
-        // 关键点：挂载总目录
-        hostConfig.setBinds(new Bind(ROOT_WORK_DIR, new Volume("/app")));
+        // 关键点：挂载总目录到容器内的 /sandbox
+        hostConfig.setBinds(new Bind(ROOT_WORK_DIR, new Volume("/sandbox")));
 
         CreateContainerResponse response = dockerClient.createContainerCmd(IMAGE)
                 .withHostConfig(hostConfig)
@@ -90,7 +91,7 @@ public class ContainerPool {
                 .withAttachStderr(true)
                 .withTty(false)
                 // 关键点：让容器启动后死循环空转，不要退出
-                .withCmd("tail", "-f", "/dev/null") 
+                .withCmd("tail", "-f", "/dev/null")
                 .exec();
 
         String id = response.getId();

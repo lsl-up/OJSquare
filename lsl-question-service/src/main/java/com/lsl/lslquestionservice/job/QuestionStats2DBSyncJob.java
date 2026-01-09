@@ -30,7 +30,7 @@ public class QuestionStats2DBSyncJob {
     /**
      * 每 5 分钟执行一次
      */
-    @Scheduled(cron = "0 */5 * * * ?")
+    @Scheduled(cron = "0 */30 * * * ?") // 每30分钟（原为每5分钟）
     public void syncToDatabase() {
         if (!syncEnabled) {
             return;

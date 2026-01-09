@@ -205,13 +205,36 @@ onMounted(() => {
 <style scoped>
 .md-viewer-wrapper {
   width: 100%;
+  overflow: hidden; /* 防止内容溢出 */
+}
+
+/* ==================== 图片样式限制 ==================== */
+.md-viewer-wrapper :deep(img) {
+  max-width: 100% !important;
+  height: auto !important;
+  display: block;
+  margin: 16px auto;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* 确保图片容器也不会溢出 */
+.md-viewer-wrapper :deep(p),
+.md-viewer-wrapper :deep(div),
+.md-viewer-wrapper :deep(.bytemd),
+.md-viewer-wrapper :deep(.markdown-body) {
+  max-width: 100%;
+  overflow-x: auto;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
 
 /* 代码块容器样式 - 使用多个选择器确保能匹配到 */
+/* ✅ 所有选择器都限定在 .md-viewer-wrapper 内，避免影响编辑器 */
 .md-viewer-wrapper :deep(pre),
-:deep(.bytemd pre),
-:deep(.markdown-body pre),
-:deep(.bytemd-preview pre) {
+.md-viewer-wrapper :deep(.bytemd pre),
+.md-viewer-wrapper :deep(.markdown-body pre),
+.md-viewer-wrapper :deep(.bytemd-preview pre) {
   position: relative;
   background: #282c34 !important;
   border-radius: 8px;
@@ -222,16 +245,14 @@ onMounted(() => {
 }
 
 /* 折叠状态 */
-.md-viewer-wrapper :deep(pre.code-collapsed),
-:deep(pre.code-collapsed) {
+.md-viewer-wrapper :deep(pre.code-collapsed) {
   max-height: 300px;
   overflow: hidden;
   position: relative;
 }
 
 /* 折叠状态的阴影加深效果 - 只用黑色阴影 */
-.md-viewer-wrapper :deep(pre.code-collapsed::after),
-:deep(pre.code-collapsed::after) {
+.md-viewer-wrapper :deep(pre.code-collapsed::after) {
   content: "";
   position: absolute;
   bottom: 0;
@@ -261,6 +282,8 @@ onMounted(() => {
   overflow-x: auto;
 }
 
+/* ✅ 确保所有样式都限定在 .md-viewer-wrapper 内 */
+
 .md-viewer-wrapper :deep(pre code) {
   background: transparent !important;
   color: #abb2bf;
@@ -270,8 +293,7 @@ onMounted(() => {
 }
 
 /* 工具栏样式 */
-.md-viewer-wrapper :deep(.code-toolbar),
-:deep(.code-toolbar) {
+.md-viewer-wrapper :deep(.code-toolbar) {
   position: absolute;
   top: 0;
   left: 0;
@@ -344,8 +366,7 @@ onMounted(() => {
 }
 
 /* 悬浮展开/收起按钮样式 */
-.md-viewer-wrapper :deep(.floating-expand-btn),
-:deep(.floating-expand-btn) {
+.md-viewer-wrapper :deep(.floating-expand-btn) {
   position: absolute;
   bottom: 16px;
   left: 50%;

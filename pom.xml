@@ -96,6 +96,7 @@
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
+            <version>1.18.30</version>
             <optional>true</optional>
         </dependency>
         <dependency>
@@ -145,6 +146,13 @@
             <groupId>org.apache.dubbo</groupId>
             <artifactId>dubbo-spring-boot-starter</artifactId>
             <version>${dubbo.version}</version>
+            <exclusions>
+                <!-- 排除 Prometheus metrics 以避免缺少依赖导致启动失败 -->
+                <exclusion>
+                    <groupId>org.apache.dubbo</groupId>
+                    <artifactId>dubbo-metrics-prometheus</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <!-- ⭐ 新增：Triple 协议需要的 Protobuf -->

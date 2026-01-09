@@ -1,73 +1,135 @@
 <template>
   <div id="homeCommunityView">
-    <!-- Hero 横幅 -->
-    <section class="hero">
-      <!-- 背景光晕效果 -->
-      <div class="hero-glow"></div>
-
-      <div class="hero-inner">
-        <!-- 左侧内容区 -->
-        <div class="hero-left">
-          <!-- 信任徽章 -->
-          <div class="hero-badges">
-            <span class="badge">精选题解平台</span>
-            <span class="badge">百万开发者聚集</span>
-          </div>
-
-          <!-- 主标题 -->
-          <h1 class="hero-title">
-            <!-- ✅ 移除外部图片，使用纯文本 -->
-            <span class="highlight">Java</span> 题解社区
-          </h1>
-
-          <!-- 副标题 -->
-          <p class="hero-subtitle">
-            精选算法题解，百万开发者交流，提升你的代码实力！
-          </p>
-
-          <!-- 行动按钮 -->
-          <div class="hero-actions">
-            <a-button
-              type="primary"
-              size="large"
-              class="btn-primary"
-              @click="toSearch"
-            >
-              立即刷题
-            </a-button>
-            <a-button size="large" class="btn-secondary" @click="toQuestions">
-              查看热门
-            </a-button>
-            <a-button type="primary" size="large" @click="toSolutionAdd">
-              立即撰写
-            </a-button>
-          </div>
-        </div>
-
-        <!-- 右侧视觉区 -->
-        <div class="hero-right">
-          <!-- 发光的代码编辑器窗口 -->
-          <div class="code-editor">
-            <!-- 窗口控制点 -->
-            <div class="editor-header">
-              <div class="control-dots">
-                <span class="dot red"></span>
-                <span class="dot yellow"></span>
-                <span class="dot green"></span>
+    <!-- Hero 轮播横幅 -->
+    <section class="hero-carousel">
+      <!-- 轮播容器 -->
+      <div class="carousel-wrapper">
+        <!-- 轮播内容 -->
+        <div
+          class="carousel-track"
+          :style="{ transform: `translateX(-${currentSlide * 100}%)` }"
+        >
+          <!-- 横幅1: Java 题解社区 -->
+          <div class="carousel-slide hero hero-java">
+            <div class="hero-glow"></div>
+            <div class="hero-inner">
+              <div class="hero-left">
+                <div class="hero-badges">
+                  <span class="badge">精选题解平台</span>
+                  <span class="badge">百万开发者聚集</span>
+                </div>
+                <h1 class="hero-title">
+                  <span class="highlight">Java</span> 题解社区
+                </h1>
+                <p class="hero-subtitle">
+                  精选算法题解，百万开发者交流，提升你的代码实力！
+                </p>
+                <div class="hero-actions">
+                  <a-button
+                    type="primary"
+                    size="large"
+                    class="btn-primary"
+                    @click="toSearch"
+                  >
+                    立即刷题
+                  </a-button>
+                  <a-button
+                    size="large"
+                    class="btn-secondary"
+                    @click="toQuestions"
+                  >
+                    查看热门
+                  </a-button>
+                  <a-button type="primary" size="large" @click="toSolutionAdd">
+                    立即撰写
+                  </a-button>
+                </div>
               </div>
-              <div class="editor-title">Solution.java</div>
-            </div>
-
-            <!-- 代码内容 -->
-            <div class="editor-content">
-              <pre><span class="line-num">1</span> <span class="keyword">public class</span> <span class="class-name">Solution</span> {
+              <div class="hero-right">
+                <div class="code-editor">
+                  <div class="editor-header">
+                    <div class="control-dots">
+                      <span class="dot red"></span>
+                      <span class="dot yellow"></span>
+                      <span class="dot green"></span>
+                    </div>
+                    <div class="editor-title">Solution.java</div>
+                  </div>
+                  <div class="editor-content">
+                    <pre><span class="line-num">1</span> <span class="keyword">public class</span> <span class="class-name">Solution</span> {
 <span class="line-num">2</span>   <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
 <span class="line-num">3</span>     <span class="type">System</span>.<span class="field">out</span>.<span class="method">println</span>(<span class="string">"Welcome!"</span>);
 <span class="line-num">4</span>     <span class="comment">// 开启你的刷题之旅</span>
 <span class="line-num">5</span>   }
 <span class="line-num">6</span> }</pre>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
+
+          <!-- 横幅2: 每日一题 -->
+          <div class="carousel-slide hero hero-daily">
+            <div class="hero-glow hero-glow-green"></div>
+            <div class="hero-inner">
+              <div class="hero-left">
+                <div class="hero-badges">
+                  <span class="badge">每日更新</span>
+                  <span class="badge">打卡挑战</span>
+                </div>
+                <h1 class="hero-title">
+                  <span class="highlight-green">每日</span> 一题
+                </h1>
+                <p class="hero-subtitle">
+                  坚持每日一题，养成刷题习惯，算法能力稳步提升！
+                </p>
+                <div class="hero-actions">
+                  <a-button
+                    type="primary"
+                    size="large"
+                    class="btn-primary-green"
+                    @click="toSearch"
+                  >
+                    今日打卡
+                  </a-button>
+                  <a-button
+                    size="large"
+                    class="btn-secondary"
+                    @click="toQuestions"
+                  >
+                    查看记录
+                  </a-button>
+                </div>
+              </div>
+              <div class="hero-right">
+                <div class="daily-challenge-card">
+                  <div class="challenge-header">
+                    <span class="challenge-date">📅 今日题目</span>
+                    <span class="challenge-difficulty easy">简单</span>
+                  </div>
+                  <h3 class="challenge-title">两数之和</h3>
+                  <p class="challenge-desc">
+                    给定一个整数数组 nums 和一个目标值
+                    target，请你在该数组中找出和为目标值的那两个整数...
+                  </p>
+                  <div class="challenge-stats">
+                    <span>👥 已有 2,345 人完成</span>
+                    <span>⏱️ 平均用时 15 分钟</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部指示器 -->
+        <div class="carousel-indicators">
+          <button
+            v-for="(_, index) in totalSlides"
+            :key="index"
+            :class="['indicator', { active: currentSlide === index }]"
+            @click="goToSlide(index)"
+          ></button>
         </div>
       </div>
     </section>
@@ -209,14 +271,59 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { ref, onMounted, onUnmounted } from "vue";
 import { useRouter } from "vue-router";
 import { SolutionControllerService, type SolutionVO } from "../../generated";
 import { Message } from "@arco-design/web-vue";
 
 const router = useRouter();
 
-// ========== 新增：题解列表数据 ==========
+// ========== 轮播横幅相关 ==========
+const currentSlide = ref(0);
+const totalSlides = 2; // 横幅总数
+let autoPlayTimer: ReturnType<typeof setInterval> | null = null;
+const autoPlayInterval = 5000; // 自动切换间隔：5秒
+
+// 切换到下一张
+const nextSlide = () => {
+  currentSlide.value = (currentSlide.value + 1) % totalSlides;
+};
+
+// 切换到上一张
+const prevSlide = () => {
+  currentSlide.value = (currentSlide.value - 1 + totalSlides) % totalSlides;
+};
+
+// 跳转到指定横幅
+const goToSlide = (index: number) => {
+  currentSlide.value = index;
+  // 手动切换后重置自动播放计时器
+  resetAutoPlay();
+};
+
+// 开始自动播放
+const startAutoPlay = () => {
+  if (autoPlayTimer) return;
+  autoPlayTimer = setInterval(() => {
+    nextSlide();
+  }, autoPlayInterval);
+};
+
+// 停止自动播放
+const stopAutoPlay = () => {
+  if (autoPlayTimer) {
+    clearInterval(autoPlayTimer);
+    autoPlayTimer = null;
+  }
+};
+
+// 重置自动播放（手动操作后重新计时）
+const resetAutoPlay = () => {
+  stopAutoPlay();
+  startAutoPlay();
+};
+
+// ========== 题解列表数据 ==========
 const solutions = ref<SolutionVO[]>([]);
 const loading = ref(false);
 
@@ -262,9 +369,15 @@ const formatTime = (timeStr: string | undefined) => {
   return Math.floor(diff / day) + "天前";
 };
 
-// 页面加载时获取数据
+// 页面加载时获取数据 + 启动轮播
 onMounted(() => {
   loadSolutions();
+  startAutoPlay();
+});
+
+// 页面卸载时清理定时器
+onUnmounted(() => {
+  stopAutoPlay();
 });
 
 // 跳转到发布题解
@@ -345,15 +458,234 @@ const searchByTag = (tag: string) => {
   min-height: 100vh;
 }
 
-/* Hero 横幅区域 */
+/* ==================== 轮播横幅容器 ==================== */
+.hero-carousel {
+  position: relative;
+  overflow: hidden;
+}
+
+.carousel-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.carousel-track {
+  display: flex;
+  transition: transform 0.5s ease-in-out;
+}
+
+.carousel-slide {
+  min-width: 100%;
+  flex-shrink: 0;
+}
+
+/* 左右切换箭头 */
+.carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 48px;
+  height: 48px;
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  transition: all 0.3s;
+  backdrop-filter: blur(4px);
+}
+
+.carousel-arrow:hover {
+  background: rgba(255, 255, 255, 0.4);
+  transform: translateY(-50%) scale(1.1);
+}
+
+.carousel-arrow span {
+  font-size: 28px;
+  color: #fff;
+  font-weight: 300;
+  line-height: 1;
+}
+
+.carousel-prev {
+  left: 24px;
+}
+
+.carousel-next {
+  right: 24px;
+}
+
+/* 底部指示器 */
+.carousel-indicators {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  z-index: 10;
+}
+
+.indicator {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4);
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.indicator:hover {
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.indicator.active {
+  background: #fff;
+  transform: scale(1.2);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+}
+
+/* Hero 横幅区域 - 基础样式 */
 .hero {
   background: linear-gradient(180deg, #ff5f57 0%, #1d1d1f 105%);
   padding: 40px 0 48px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   position: relative;
-  /* ✅ 添加渲染优化 */
   will-change: transform;
   contain: layout style paint;
+}
+
+/* 横幅1: Java 主题 (红色) */
+.hero-java {
+  background: linear-gradient(180deg, #ff5f57 0%, #1d1d1f 105%);
+}
+
+/* 横幅2: 算法主题 (蓝色) */
+.hero-algorithm {
+  background: linear-gradient(180deg, #3b82f6 0%, #1e3a5f 105%);
+}
+
+.hero-glow-blue {
+  background: radial-gradient(
+    circle,
+    rgba(59, 130, 246, 0.3) 0%,
+    rgba(59, 130, 246, 0.1) 30%,
+    transparent 70%
+  ) !important;
+}
+
+.highlight-blue {
+  color: #60a5fa;
+  text-shadow: 0 0 20px rgba(96, 165, 250, 0.4);
+}
+
+.btn-primary-blue {
+  background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+  border: none;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+  color: #fff;
+  transition: all 0.3s;
+}
+
+.btn-primary-blue:hover {
+  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.6);
+  transform: translateY(-2px);
+}
+
+/* 横幅3: 每日一题主题 (绿色) */
+.hero-daily {
+  background: linear-gradient(180deg, #10b981 0%, #064e3b 105%);
+}
+
+.hero-glow-green {
+  background: radial-gradient(
+    circle,
+    rgba(16, 185, 129, 0.3) 0%,
+    rgba(16, 185, 129, 0.1) 30%,
+    transparent 70%
+  ) !important;
+}
+
+.highlight-green {
+  color: #34d399;
+  text-shadow: 0 0 20px rgba(52, 211, 153, 0.4);
+}
+
+.btn-primary-green {
+  background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+  border: none;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+  color: #fff;
+  transition: all 0.3s;
+}
+
+.btn-primary-green:hover {
+  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.6);
+  transform: translateY(-2px);
+}
+
+/* 每日一题卡片 */
+.daily-challenge-card {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  padding: 24px;
+  max-width: 400px;
+  color: #fff;
+}
+
+.challenge-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.challenge-date {
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+.challenge-difficulty {
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.challenge-difficulty.easy {
+  background: rgba(52, 211, 153, 0.3);
+  color: #a7f3d0;
+}
+
+.challenge-title {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0 0 12px 0;
+}
+
+.challenge-desc {
+  font-size: 14px;
+  line-height: 1.6;
+  opacity: 0.85;
+  margin-bottom: 16px;
+}
+
+.challenge-stats {
+  display: flex;
+  gap: 16px;
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+/* 代码高亮补充 */
+.number {
+  color: #b5cea8;
 }
 
 /* 背景光晕效果 - 模拟右侧光源 */

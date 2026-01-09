@@ -460,10 +460,29 @@ onMounted(() => {
   font-weight: 600;
 }
 
-:deep(.md-viewer) {
+:deep(.md-viewer),
+:deep(.md-viewer-wrapper) {
   padding: 16px 0;
   font-size: 16px;
   line-height: 1.8;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+/* 确保图片不会超出卡片容器 */
+.content-card :deep(img) {
+  max-width: 100% !important;
+  height: auto !important;
+  display: block;
+  margin: 16px auto;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* 内容区域防止溢出 */
+.content-card :deep(.arco-card-body) {
+  overflow: hidden;
+  max-width: 100%;
 }
 
 /* 相关题解 */

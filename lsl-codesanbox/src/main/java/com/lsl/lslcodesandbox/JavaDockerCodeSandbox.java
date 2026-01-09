@@ -10,10 +10,11 @@ import com.github.javaparser.ParseResult;
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
 import com.lsl.lslcodesandbox.utils.ContainerPool;
-import com.lsl.lslcodesandbox.Utils.ProcessUtils;
+
 import com.lsl.lslcodesandbox.model.ExecuteCodeRequest;
 import com.lsl.lslcodesandbox.model.ExecuteCodeResponse;
 import com.lsl.lslcodesandbox.model.JudgeInfo;
+import com.lsl.lslcodesandbox.utils.ProcessUtils;
 import io.micrometer.core.instrument.MeterRegistry;
 import lombok.SneakyThrows;
 import org.jetbrains.annotations.NotNull;
@@ -103,7 +104,8 @@ public class JavaDockerCodeSandbox {
 //        String userDir = System.getProperty("user.dir");
 //         存放用户代码的根目录：src/main/resources/userCode
 //        String userDirPath = userDir + File.separator + "src" + File.separator + "main" + File.separator + "resources" + File.separator + "userCode";
-        String userDirPath = System.getProperty("java.io.tmpdir") + File.separator + "oj-sandbox-files";
+//        String userDirPath = System.getProperty("java.io.tmpdir") + File.separator + "oj-sandbox-files";  // 本地调试用
+        String userDirPath = "/sandbox";  // Docker 容器内挂载路径（与宿主机 /tmp/oj-sandbox-files 对应）
         if (!FileUtil.exist(userDirPath)) {
             FileUtil.mkdir(userDirPath);
         }
@@ -154,9 +156,9 @@ public class JavaDockerCodeSandbox {
             // 4. 循环执行测试用例
 
             for (String inputArgs : inputList) {
-                // 构造运行命令：java -cp /app Main
+                // 构造运行命令：java -cp /sandbox/{uuid} Main
                 // 注意：这里不再通过 args 传参，而是通过 Stdin 输入流传入
-                String containerClassPath = "/app/" + uuid;
+                String containerClassPath = "/sandbox/" + uuid;
                 String[] cmdArray = new String[] {"/usr/bin/time", "-v", "java", "-cp", containerClassPath, className};
 
                 // 创建执行命令 (Exec)

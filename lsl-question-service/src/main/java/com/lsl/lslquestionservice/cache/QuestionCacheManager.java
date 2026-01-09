@@ -14,7 +14,10 @@ import org.springframework.stereotype.Component;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
+import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
@@ -210,5 +213,66 @@ public class QuestionCacheManager {
         delLocalCache(id);
 
         return increment;
+    }
+
+    /**
+     * 批量获取多个题目的统计数据（使用 Pipeline 优化）
+     * @param ids 题目 ID 列表
+     * @return Map<题目ID, Map<字段名, 值>>
+     */
+    public Map<Long, Map<String, Integer>> batchGetStats(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return Collections.emptyMap();
+        }
+
+        Map<Long, Map<String, Integer>> result = new HashMap<>();
+        
+        // 使用 Pipeline 批量获取
+        List<Object> pipelineResults = redisTemplate.executePipelined(
+            (org.springframework.data.redis.core.RedisCallback<Object>) connection -> {
+                for (Long id : ids) {
+                    byte[] key = (QUESTION_KEY_PREFIX + id).getBytes(StandardCharsets.UTF_8);
+                    connection.hMGet(key, 
+                        FIELD_THUMB_NUM.getBytes(StandardCharsets.UTF_8),
+                        FIELD_FAVOUR_NUM.getBytes(StandardCharsets.UTF_8),
+                        FIELD_SUBMIT_NUM.getBytes(StandardCharsets.UTF_8),
+                        FIELD_ACCEPTED_NUM.getBytes(StandardCharsets.UTF_8)
+                    );
+                }
+                return null;
+            }
+        );
+
+        // 解析 Pipeline 结果
+        for (int i = 0; i < ids.size() && i < pipelineResults.size(); i++) {
+            Long id = ids.get(i);
+            Object obj = pipelineResults.get(i);
+            if (obj instanceof List) {
+                List<?> values = (List<?>) obj;
+                if (values.size() >= 4) {
+                    Map<String, Integer> stats = new java.util.HashMap<>();
+                    stats.put(FIELD_THUMB_NUM, parseIntSafe(values.get(0)));
+                    stats.put(FIELD_FAVOUR_NUM, parseIntSafe(values.get(1)));
+                    stats.put(FIELD_SUBMIT_NUM, parseIntSafe(values.get(2)));
+                    stats.put(FIELD_ACCEPTED_NUM, parseIntSafe(values.get(3)));
+                    result.put(id, stats);
+                }
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 安全解析整数
+     */
+    private Integer parseIntSafe(Object obj) {
+        if (obj == null) {
+            return 0;
+        }
+        try {
+            return Integer.valueOf(obj.toString());
+        } catch (Exception e) {
+            return 0;
+        }
     }
 }

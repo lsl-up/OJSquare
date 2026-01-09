@@ -1,0 +1,18 @@
+# 生产环境配置 - 覆盖开发环境的服务地址
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/lsloj}
+    username: ${SPRING_DATASOURCE_USERNAME:root}
+    password: ${SPRING_DATASOURCE_PASSWORD:lsl123456}
+  redis:
+    host: ${SPRING_REDIS_HOST:localhost}
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDR:nacos:8848}
+
+dubbo:
+  registry:
+    address: nacos://${NACOS_SERVER_ADDR:nacos:8848}
+    register-mode: instance
+    simplified: true

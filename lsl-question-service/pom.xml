@@ -32,6 +32,7 @@
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
+            <version>1.18.30</version>
             <optional>true</optional>
         </dependency>
         <dependency>
@@ -56,6 +57,12 @@
         <dependency>
             <groupId>io.micrometer</groupId>
             <artifactId>micrometer-registry-prometheus</artifactId>
+        </dependency>
+        <!-- Dubbo 3.2.0 PrometheusMetricsReporter 需要此依赖中的 HttpConnectionFactory -->
+        <dependency>
+            <groupId>io.prometheus</groupId>
+            <artifactId>simpleclient_pushgateway</artifactId>
+            <version>0.16.0</version>
         </dependency>
 
 
@@ -120,7 +127,7 @@
                 <version>${spring-boot.version}</version>
                 <configuration>
                     <mainClass>com.lsl.lslquestionservice.LslQuestionServiceApplication</mainClass>
-                    <skip>true</skip>
+                    <skip>false</skip>
                 </configuration>
                 <executions>
                     <execution>

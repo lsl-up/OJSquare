@@ -1,4 +1,4 @@
-package com.lsl.lslcodesandbox.Utils;
+package com.lsl.lslcodesandbox.utils;
 
 import org.springframework.util.StringUtils;
 

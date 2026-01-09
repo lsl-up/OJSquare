@@ -386,6 +386,11 @@ public class QuestionServiceImpl extends ServiceImpl<QuestionMapper, Question>
         Set<Long> userIdSet = questionList.stream().map(Question::getUserId).collect(Collectors.toSet());
         Map<Long, List<User>> userIdUserListMap = userDubboService.listByIds(userIdSet).stream()
                 .collect(Collectors.groupingBy(User::getId));
+        
+        // 2. 批量从 Redis 获取最新统计数据（Pipeline 优化）
+        List<Long> questionIds = questionList.stream().map(Question::getId).collect(Collectors.toList());
+        Map<Long, Map<String, Integer>> statsMap = questionCacheManager.batchGetStats(questionIds);
+        
         // 填充信息
         List<QuestionVO> questionVOList = questionList.stream().map(question -> {
             QuestionVO questionVO = QuestionVO.objToVo(question);
@@ -395,13 +400,22 @@ public class QuestionServiceImpl extends ServiceImpl<QuestionMapper, Question>
                 user = userIdUserListMap.get(userId).get(0);
             }
             questionVO.setUserVO(userDubboService.getUserVO(user));
-            fillUserInteractionFlags(questionVO,request);
+            
+            // 3. 用 Redis 中的实时统计数据覆盖 MySQL 的旧数据
+            Map<String, Integer> stats = statsMap.get(question.getId());
+            if (stats != null) {
+                questionVO.setThumbNum(stats.getOrDefault(FIELD_THUMB_NUM, questionVO.getThumbNum()));
+                questionVO.setFavourNum(stats.getOrDefault(FIELD_FAVOUR_NUM, questionVO.getFavourNum()));
+                questionVO.setSubmitNum(stats.getOrDefault(FIELD_SUBMIT_NUM, questionVO.getSubmitNum()));
+                questionVO.setAcceptedNum(stats.getOrDefault(FIELD_ACCEPTED_NUM, questionVO.getAcceptedNum()));
+            }
+            
+            fillUserInteractionFlags(questionVO, request);
             return questionVO;
         }).collect(Collectors.toList());
         questionVOPage.setRecords(questionVOList);
         return questionVOPage;
     }
-
 
 
 }

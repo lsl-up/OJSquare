@@ -81,4 +81,9 @@ knife4j:
   enable: true
 
 
-
+cos:
+  secret-id:  xxxxx
+  secret-key: xxxxx
+  region: ap-shanghai
+  bucket: oj0109-1349078179
+  base-url: https://oj0109-1349078179.cos.ap-shanghai.myqcloud.com

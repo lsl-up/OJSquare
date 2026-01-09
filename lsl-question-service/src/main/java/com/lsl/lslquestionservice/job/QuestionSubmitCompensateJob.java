@@ -29,7 +29,7 @@ public class QuestionSubmitCompensateJob {
     @Resource
     private MeterRegistry meterRegistry;
 
-    @Scheduled(cron = "0 * * * * ?") // 每分钟
+    @Scheduled(cron = "0 */10 * * * ?") // 每10分钟（原为每分钟）
     public void compensate() {
         Date waitingThreshold = new Date(System.currentTimeMillis() - 30_000L);
         Date runningThreshold = new Date(System.currentTimeMillis() - 5 * 60_000L);
